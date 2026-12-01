@@ -182,7 +182,9 @@ A URL can be a `string`, or an `object`. A URL object can override per-page opti
 
 ### JavaScript configuration file
 
-If a JavaScript configuration file is used, it should be a CommonJS module that exports a configuration object. This can be used to dynamically update configuration parameters, for example taking data from environment variables as shown in the example below.
+A JavaScript configuration file can be a CommonJS module that exports a configuration object. A `.js` file in a package with `"type": "module"` can use a default export for the configuration object or named exports for `urls` and `defaults`.
+
+JavaScript configuration files can read environment variables, as shown in the example below.
 
 ```js
 module.exports = {
