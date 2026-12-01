@@ -15,6 +15,7 @@ const pa11yCi = require('..');
 const path = require('path');
 const globby = require('globby');
 const protocolify = require('protocolify');
+const {types} = require('node:util');
 const pkg = require('../package.json');
 const {Command} = require('commander');
 const commander = new Command();
@@ -177,7 +178,12 @@ function loadConfigModule(pathWithoutExtension) {
 
 function loadConfigModuleWithExtension(pathWithoutExtension, extension) {
 	try {
-		return require(`${pathWithoutExtension}.${extension}`);
+		const config = require(`${pathWithoutExtension}.${extension}`);
+		if (types.isModuleNamespaceObject(config)) {
+			// Named exports are on a read-only namespace. Copy them before applying defaults.
+			return Object.hasOwn(config, 'default') ? config.default : {...config};
+		}
+		return config;
 	} catch (error) {
 		if (error.code !== 'MODULE_NOT_FOUND') {
 			throw error;

@@ -121,6 +121,18 @@ describe('pa11y-ci (with a config file that has a specified JS extension)', () =
 
 });
 
+describe('pa11y-ci (with an ES module config file)', () => {
+
+	for (const [name, page] of [['default', 'passing-1'], ['named', 'passing-2']]) {
+		it(`loads the expected config with ${name} exports`, async () => {
+			const result = await global.cliCall(['--config', `esm/${name}.js`]);
+			assert.strictEqual(result.code, 0, result.stderr);
+			assert.include(result.output, `http://localhost:8090/${page} - 0 errors`);
+		});
+	}
+
+});
+
 describe('pa11y-ci (with a config file that has a specified CJS extension)', () => {
 
 	before(() => {
