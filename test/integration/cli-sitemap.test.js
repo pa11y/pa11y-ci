@@ -20,6 +20,10 @@ describe('pa11y-ci (with a sitemap)', () => {
 		assert.include(global.lastResult.output, 'http://localhost:8090/excluded');
 	});
 
+	it('uses the default pa11y user agent when fetching the sitemap', () => {
+		assert.strictEqual(global.server.lastSitemapUserAgent, require('pa11y').defaults.userAgent);
+	});
+
 });
 
 describe('pa11y-ci (with a sitemap that can\'t be loaded)', () => {
@@ -104,6 +108,23 @@ describe('pa11y-ci (with a sitemap being sitemapindex)', () => {
 		assert.include(global.lastResult.output, 'http://localhost:8090/failing-1');
 		assert.include(global.lastResult.output, 'http://localhost:8090/excluded');
 		assert.include(global.lastResult.output, 'http://localhost:8090/passing-2');
+	});
+
+});
+
+describe('pa11y-ci (with a sitemap and a user agent)', () => {
+
+	before(() => {
+		return global.cliCall([
+			'--sitemap',
+			'http://localhost:8090/sitemapindex.xml',
+			'--config',
+			'sitemap-user-agent'
+		]);
+	});
+
+	it('uses the configured user agent when fetching sitemaps', () => {
+		assert.strictEqual(global.server.lastSitemapUserAgent, 'pa11y-ci-test-agent');
 	});
 
 });

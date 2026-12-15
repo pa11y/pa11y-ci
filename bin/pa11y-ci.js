@@ -11,6 +11,7 @@
 const cheerio = require('cheerio');
 const fetch = require('node-fetch');
 const fs = require('fs');
+const pa11y = require('pa11y');
 const pa11yCi = require('..');
 const path = require('path');
 const globby = require('globby');
@@ -215,8 +216,13 @@ function loadSitemapIntoConfig(program, initialConfig) {
 	);
 
 	function getUrlsFromSitemap(sitemapUrl, config) {
+		const userAgent = config.defaults.userAgent || pa11y.defaults.userAgent;
 		return Promise.resolve()
-			.then(() => fetch(sitemapUrl))
+			.then(() => fetch(sitemapUrl, {
+				headers: {
+					'User-Agent': userAgent
+				}
+			}))
 			.then(response => response.text())
 			.then(body => {
 				const $ = cheerio.load(body, {xmlMode: true});
