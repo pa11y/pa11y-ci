@@ -15,6 +15,7 @@ function startWebsite(port, done) {
 		const viewPath = path.join(__dirname, 'html', `${urlPath}.html`);
 
 		if (urlPath.includes('.xml')) {
+			server.lastSitemapUserAgent = request.headers['user-agent'];
 			response.writeHead(200, {
 				'Content-Type': 'text/xml'
 			});

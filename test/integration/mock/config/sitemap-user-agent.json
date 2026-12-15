@@ -1,0 +1,5 @@
+{
+  "defaults": {
+    "userAgent": "pa11y-ci-test-agent"
+  }
+}

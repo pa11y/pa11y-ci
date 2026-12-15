@@ -230,7 +230,7 @@ Provide a `--sitemap` argument to retrieve a sitemap and then test each URL with
 pa11y-ci --sitemap https://pa11y.org/sitemap.xml
 ```
 
-Pa11y will be run against the text content of each `<loc/>` in the sitemap's XML.
+Pa11y will be run against the text content of each `<loc/>` in the sitemap's XML. Sitemap requests use the configured `defaults.userAgent`, or Pa11y's default user agent if none is set.
 
 If the sitemap is a sitemap index (a `<sitemapindex>` listing other sitemaps), Pa11y CI fetches each listed sitemap and tests the URLs found in all of them.
 
