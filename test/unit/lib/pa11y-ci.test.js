@@ -6,16 +6,16 @@ const quibble = require('quibble');
 const sinon = require('sinon');
 
 describe('lib/pa11y-ci', () => {
-	let defaults;
 	let log;
+	let mergeWith;
 	let pa11y;
 	let pa11yCi;
 	let queue;
 	let puppeteer;
 
 	beforeEach(() => {
-		defaults = sinon.spy(require('lodash/defaultsDeep'));
-		quibble('lodash/defaultsDeep', defaults);
+		mergeWith = sinon.spy(require('lodash/mergeWith'));
+		quibble('lodash/mergeWith', mergeWith);
 
 		log = require('../mock/log.mock');
 
@@ -40,6 +40,8 @@ describe('lib/pa11y-ci', () => {
 	});
 
 	describe('.defaults', () => {
+		let defaults;
+
 		beforeEach(() => {
 			({defaults} = pa11yCi);
 		});
@@ -71,6 +73,70 @@ describe('lib/pa11y-ci', () => {
 		it('has a cli reporter', () => {
 			assert.isArray(defaults.reporters);
 			assert.match(defaults.reporters[0], 'cli');
+		});
+
+		it('replaces the default runners with the URL runners', async () => {
+			await pa11yCi([{
+				url: 'foo-url',
+				runners: ['axe']
+			}], {runners: ['htmlcs', 'axe']});
+
+			assert.deepEqual(pa11y.firstCall.args[1].runners, ['axe']);
+		});
+
+		it('replaces the default actions with the URL actions', async () => {
+			await pa11yCi([{
+				url: 'foo-url',
+				actions: ['click element #login']
+			}], {actions: ['click element #menu', 'click element #help']});
+
+			assert.deepEqual(pa11y.firstCall.args[1].actions, ['click element #login']);
+		});
+
+		it('clears default actions when the URL specifies an empty array', async () => {
+			await pa11yCi([{
+				url: 'foo-url',
+				actions: []
+			}], {actions: ['click element #menu']});
+
+			assert.deepEqual(pa11y.firstCall.args[1].actions, []);
+		});
+
+		it('inherits default keys in partially overridden URL options', async () => {
+			await pa11yCi([{
+				url: 'foo-url',
+				headers: {Accept: 'text/html'},
+				viewport: {width: 800}
+			}], {
+				headers: {
+					Accept: '*/*',
+					'Accept-Language': 'en'
+				},
+				viewport: {
+					width: 1280,
+					height: 720
+				}
+			});
+
+			const config = pa11y.firstCall.args[1];
+			assert.deepEqual(config.headers, {
+				Accept: 'text/html',
+				'Accept-Language': 'en'
+			});
+			assert.deepEqual(config.viewport, {
+				width: 800,
+				height: 720
+			});
+		});
+
+		it('disables the default CLI reporter when reporters is an empty array', async () => {
+			await pa11yCi(['foo-url'], {
+				log,
+				reporters: []
+			});
+
+			assert.notCalled(log.info);
+			assert.notCalled(log.error);
 		});
 	});
 
@@ -128,9 +194,9 @@ describe('lib/pa11y-ci', () => {
 			});
 
 			it('defaults the options using `pa11yCi.defaults`', () => {
-				assert.isObject(defaults.firstCall.args[0]);
-				assert.strictEqual(defaults.firstCall.args[1], userOptions);
-				assert.strictEqual(defaults.firstCall.args[2], pa11yCi.defaults);
+				assert.isObject(mergeWith.firstCall.args[0]);
+				assert.strictEqual(mergeWith.firstCall.args[1], pa11yCi.defaults);
+				assert.strictEqual(mergeWith.firstCall.args[2], userOptions);
 			});
 
 			it('deletes the `log` and `reporters` option', () => {
