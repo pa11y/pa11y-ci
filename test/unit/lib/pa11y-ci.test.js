@@ -39,6 +39,60 @@ describe('lib/pa11y-ci', () => {
 		assert.isObject(pa11yCi.defaults);
 	});
 
+	describe('browser startup', () => {
+		let options;
+
+		beforeEach(() => {
+			options = {
+				log,
+				chromeLaunchConfig: {headless: true}
+			};
+			pa11y.withArgs('launch-url').resolves({
+				pageUrl: 'launch-url',
+				issues: []
+			});
+		});
+
+		it('does not retry a successful browser launch', async () => {
+			const report = await pa11yCi(['launch-url'], options);
+
+			assert.calledOnce(puppeteer.launch);
+			assert.strictEqual(puppeteer.launch.firstCall.args[0], options.chromeLaunchConfig);
+			assert.strictEqual(report.passes, 1);
+			assert.calledOnce(puppeteer.mockBrowser.close);
+		});
+
+		it('retries a failed browser launch once with the same configuration', async () => {
+			puppeteer.launch.onFirstCall().rejects(new Error('First launch failed'));
+
+			const report = await pa11yCi(['launch-url'], options);
+
+			assert.calledTwice(puppeteer.launch);
+			assert.strictEqual(puppeteer.launch.firstCall.args[0], options.chromeLaunchConfig);
+			assert.strictEqual(puppeteer.launch.secondCall.args[0], options.chromeLaunchConfig);
+			assert.strictEqual(report.passes, 1);
+			assert.calledOnce(puppeteer.mockBrowser.close);
+		});
+
+		it('rejects with the second error when both browser launch attempts fail', async () => {
+			const firstError = new Error('First launch failed');
+			const secondError = new Error('Second launch failed');
+			puppeteer.launch.onFirstCall().rejects(firstError);
+			puppeteer.launch.onSecondCall().rejects(secondError);
+
+			await pa11yCi(['launch-url'], options).then(() => {
+				assert.fail('Expected the browser startup failure to reject the returned promise');
+			}, error => {
+				assert.strictEqual(error, secondError);
+			});
+
+			assert.calledTwice(puppeteer.launch);
+			assert.notCalled(queue);
+			assert.notCalled(pa11y);
+			assert.notCalled(puppeteer.mockBrowser.close);
+		});
+	});
+
 	describe('.defaults', () => {
 		beforeEach(() => {
 			({defaults} = pa11yCi);
