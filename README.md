@@ -134,7 +134,8 @@ Most [Pa11y options][pa11y configurations] configure individual page tests. Set 
 | Scope | Options | Where to set them |
 | :--- | :--- | :--- |
 | Per page | For example `timeout`, `viewport`, `runners`, `actions`, `headers`, `ignore`, `includeWarnings`, `includeNotices`, `screenCapture`, `threshold`. See [Pa11y's options][pa11y configurations] for the full list | In `defaults`, with optional overrides in URL objects |
-| Whole run | `concurrency`, `reporters`, `chromeLaunchConfig`, `useIncognitoBrowserContext` | In `defaults`; URL objects cannot override them |
+| Per page (Pa11y CI) | `useIncognitoBrowserContext` | In `defaults`, with optional overrides in URL objects |
+| Whole run | `concurrency`, `reporters`, `chromeLaunchConfig` | In `defaults`; URL objects cannot override them |
 | Whole-run CLI threshold | `--threshold` / `-T` | On the command line |
 
 Pa11y CI launches one shared browser, so `chromeLaunchConfig` cannot vary by page. See [Exit codes and thresholds](#exit-codes-and-thresholds) for the distinction between per-page and command-line thresholds.
@@ -161,7 +162,7 @@ You can specify a default set of [pa11y configurations] that should be used for 
 Pa11y CI supports two additional options here:
 
 * `concurrency`: The maximum number of page tests to run in parallel. Defaults to `1`.
-* `useIncognitoBrowserContext`: Gives each URL a fresh, isolated incognito browser context, which is closed once that URL has been tested. Cookies and local storage are not shared between URLs, so a login performed while testing one URL does not carry over to another. When set to `false`, all URLs share the browser's default context, including its cookies and storage. Defaults to `true`.
+* `useIncognitoBrowserContext`: Defaults to `true`. Set it in `defaults` or override it for an individual URL. When enabled, each page gets a fresh browser context. URLs with this option set to `false` use the browser's default context, so pages on the same origin can share cookies and local storage.
 
 ### URL configuration overrides
 
