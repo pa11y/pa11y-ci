@@ -13,8 +13,7 @@ const fetch = require('node-fetch');
 const fs = require('fs');
 const pa11yCi = require('..');
 const path = require('path');
-const globby = require('globby');
-const protocolify = require('protocolify');
+const cliUrls = require('../lib/helpers/cli-urls');
 const pkg = require('../package.json');
 const {Command} = require('commander');
 const commander = new Command();
@@ -59,10 +58,7 @@ commander
 	.parse(process.argv);
 
 // Parse the args into valid paths using glob and protocolify
-const urls = globby.sync(commander.args, {
-	// Ensure not-found paths (like "google.com"), are returned
-	nonull: true
-}).map(protocolify);
+const urls = cliUrls(commander.args);
 
 // Start the promise chain to actually run everything
 const options = commander.opts();
